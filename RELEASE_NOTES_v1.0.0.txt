@@ -1,0 +1,88 @@
+Tag
+---
+v1.0.0
+→ Create new tag: v1.0.0 on publish
+
+Release title
+---
+V1
+
+Release notes
+---
+Bare-metal AArch64, assembly only, 2.7k lines.
+
+**Status: hardware-ready, not hardware-verified.** The image builds for the
+Raspberry Pi 3B and the SD-card builder is included, but this code has never
+run on a physical board.
+
+What it does
+Seven files, one linear boot script, then `wfi`:
+
+  boot.S      entry, EL drop, UART, vectors, timer, allocator
+  judge.S     byte-exact comparison, indexes, gaps, record zone
+  v311.S      reversible negation, C/W groups, direction domain, prediction
+  sensors.S   generic sensor and actuator tables
+  vars.S      single-linkage clustering, variables, P1/P2 ledger, selection
+  probe.S     motion from signed frame difference; tests that act
+  main.S      boot script
+
+Boot output
+  SparkOS V1
+  V1 JUDGE A=1 N=2 GAP=2 CLOSED=1
+  S4-X REAFF=1 CYCLE=1 C=1 W=1 D=45,30 PRED=1/1 P1=1 P2=0
+  V1 LOOP ticks=8 reads=8 units=8 gaps=2 ACT=2
+  V1 VAR cluster=6 box=96,120 P2=4 P=1011 SPOR=1 EXP=1
+  V1 done
+
+Every number is computed, not printed from a constant.
+
+Kept from the prototype
+- Reversible negation: a negation is a claim with reasons; when every reason
+  is defeated the record returns to the affirmative side. Cycles are recorded
+  as undecided.
+- Clustering without simplification: pairwise distances, integer square root,
+  insertion sort, single linkage, cut at the largest ratio between
+  consecutive merge distances.
+- Tests that act: a test sends a command through the actuator table and reads
+  through the sensor table, then derives motion from the returned bytes.
+
+Removed
+  object model · UQ queue · S3 whole binding · S4 sensor rings · scheduler
+
+All were superseded by the judgment layer, the C/W groups and the generic
+interface.
+
+Adding hardware
+Two tables, three words per entry: name, init, function.
+
+  sensor    read(buf, cap) -> bytes written (0 = nothing this tick)
+  actuator  write(command) -> nothing
+
+A CSI camera is one row plus a `read` that captures a 16x12 grey frame and
+encodes it into 12-byte units. Tracks are one row plus a `write` that splits
+a signed command into two PWM channels.
+
+Limits
+  never run on physical hardware
+  no camera, audio, I2C or USB drivers
+  the pattern driver supplies the test data, so the measured properties
+    describe the driver, not a world
+  no storage; the record zone disappears on reboot
+
+Build
+  make BOARD=virt all
+  make BOARD=rpi3 all
+  make test
+
+License
+AGPL-3.0-or-later.
+
+Label
+---
+None（不勾 Pre-release）
+
+发布前检查
+---
+[ ] 仓库里 boot/ 五个文件都在
+[ ] kernel/ 七个 .S 都在
+[ ] 没有 .github 目录

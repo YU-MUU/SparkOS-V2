@@ -1,0 +1,106 @@
+What this is
+
+SparkOS V1 is a bare-metal AArch64 kernel in pure assembly, and nothing else.
+
+No C runtime, no scheduler, no object model, no drivers. Seven files, about
+2,780 lines. It boots, prints six lines, then stops.
+
+The point is not the size. The point is that one operation — two units are
+the same if and only if their bytes are identical — can carry a judgment
+layer, reversible negation, clustering, variables and a problem ledger
+without an operating system underneath it.
+
+  code    https://github.com/YU-MUU/SparkOS-V2
+  doi     https://doi.org/10.5281/zenodo.24774993
+  paper   https://doi.org/10.5281/zenodo.24775042
+
+What it prints
+
+  SparkOS V1
+  V1 JUDGE A=1 N=2 GAP=2 CLOSED=1
+  S4-X REAFF=1 CYCLE=1 C=1 W=1 D=45,30 PRED=1/1 P1=1 P2=0
+  V1 LOOP ticks=8 reads=8 units=8 gaps=2 ACT=2
+  V1 VAR cluster=6 box=96,120 P2=4 P=1011 SPOR=1 EXP=1
+  V1 done
+
+Every number is computed. Nothing is a hard-coded string.
+
+The fourth line is a sensor loop: eight ticks, eight reads, eight judgments,
+two gaps, two actuator commands. The fifth is a variable: six points cluster
+into one region, four properties are unknown, four are tested, and the
+observed values come out 1 0 1 1.
+
+What is inside
+
+  judge.S    byte comparison, indexes, gaps, record zone
+  v311.S     reversible negation, C/W groups, direction domain, prediction
+  vars.S     single-linkage clustering, variables, P1/P2 ledger, selection
+  probe.S    motion from signed frame difference; tests that act
+  sensors.S  generic sensor and actuator tables
+  main.S     boot script
+
+Reversible negation is the newest part: a negation is a claim with reasons,
+and when every reason has itself been negated the record returns to the
+affirmative side. Chains alternate by level. Reasons that defeat each other
+are detected as a cycle and recorded as undecided — the system does not guess.
+
+Clustering was ported without simplification: pairwise Euclidean distances,
+integer square root, insertion sort, single linkage, and a cut at the largest
+ratio between consecutive merge distances.
+
+What is not here
+
+  hardware validation of any kind
+  camera, audio, I2C or USB drivers
+  storage; the record zone disappears on reboot
+  interrupts beyond an empty handler
+
+The image builds for the Raspberry Pi 3B and an SD-card payload builder is
+included, but this code has never run on a physical board. Treat the first
+power-on as an experiment, not a product.
+
+Adding hardware
+
+Two tables, three words per entry: name, init, function.
+
+  sensor    read(buf, cap) -> bytes written (0 = nothing this tick)
+  actuator  write(command) -> nothing
+
+A CSI camera is one row plus a read() that captures a 16x12 grey frame and
+encodes it into 12-byte units. Tracks are one row plus a write() that splits
+a signed command into two PWM channels.
+
+One thing to keep in mind: the interface expects already encoded units, not
+raw pixels. Encoding lives in the kernel so that every camera produces the
+same bytes.
+
+What would be most useful here
+
+- A camera driver, even a slow one. Anything that gets real bytes into the
+  sensor table changes what can be measured.
+- A track driver. A signed command is the whole contract.
+- A critique of the assembly port. The clustering code was written by hand
+  and has debug scars; a second pair of eyes on the union-find and the cut
+  would be worth more than another feature.
+- Reports from a real Pi 3B, including garbled serial output. Garbled output
+  is information.
+
+How to start
+
+  git clone https://github.com/YU-MUU/SparkOS-V2
+  cd SparkOS-V2
+  make BOARD=virt all
+  make test
+
+Needs aarch64-linux-gnu binutils and qemu-system-aarch64.
+
+Two things this is not
+
+- Not a usable operating system.
+- Not a claim that any of this is cognition.
+
+Language
+
+English or Chinese both fine. Threads in either will get a reply.
+
+— Wenkun
