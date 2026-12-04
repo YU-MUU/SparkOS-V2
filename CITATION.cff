@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SparkOS V2: One Operation on Bare Metal"
+abstract: >-
+  A bare-metal AArch64 kernel in pure assembly, with no C runtime, no
+  scheduler and no object model. Byte-exact comparison remains the only
+  operation; on top of it are indexes, gaps, reversible negation, variables,
+  a problem ledger, a single value rule (+2/-1), an identity graph of merge
+  claims, and method preconditions.
+authors:
+  - family-names: Gu
+    given-names: Wenkun
+    email: 3657523131@qq.com
+    affiliation: Independent Researcher
+repository-code: "https://github.com/YU-MUU/SparkOS-V2"
+doi: "10.5281/zenodo.24817878"
+license: AGPL-3.0-or-later
+type: software
+version: "2.0.0"
+date-released: "2026-12-04"
+preferred-citation:
+  type: article
+  title: "SparkOS V2: One Operation on Bare Metal"
+  authors:
+    - family-names: Gu
+      given-names: Wenkun
+      email: 3657523131@qq.com
+      affiliation: Independent Researcher
+  year: 2026
+  doi: "10.5281/zenodo.24818009"
+  url: "https://doi.org/10.5281/zenodo.24818009"
