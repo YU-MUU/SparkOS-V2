@@ -1,0 +1,8 @@
+build/
+*.o
+*.elf
+*.bin
+
+# 随包固件不忽略
+!boot/
+!boot/**
